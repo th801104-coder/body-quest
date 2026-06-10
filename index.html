@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Body Quest</title>
+  <style>
+    :root{
+      --bg:#fff7ed;
+      --panel:#ffffff;
+      --panel2:#f0f9ff;
+      --text:#334155;
+      --muted:#64748b;
+      --accent:#67e8f9;
+      --accent2:#c4b5fd;
+      --good:#86efac;
+      --pink:#f9a8d4;
+      --cream:#fef3c7;
+      --warn:#fbbf24;
+      --danger:#fb7185;
+      --line:rgba(51,65,85,.13);
+      --shadow:0 18px 42px rgba(100,116,139,.22);
+      --radius:24px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(249,168,212,.42), transparent 23%),
+        radial-gradient(circle at 88% 12%, rgba(103,232,249,.40), transparent 25%),
+        radial-gradient(circle at 20% 78%, rgba(134,239,172,.34), transparent 25%),
+        radial-gradient(circle at 92% 86%, rgba(196,181,253,.42), transparent 25%),
+        linear-gradient(180deg,#fff7ed 0%,#f0f9ff 46%,#fdf2f8 100%);
+      padding:14px;
+      padding-bottom:90px;
+      position:relative;
+      overflow-x:hidden;
+    }
+    body:before{
+      content:"☁️   ⭐   ☁️     🌈";
+      position:fixed;
+      top:16px;
+      left:50%;
+      transform:translateX(-50%);
+      width:100%;
+      max-width:560px;
+      text-align:center;
+      font-size:28px;
+      letter-spacing:18px;
+      opacity:.28;
+      pointer-events:none;
+      z-index:0;
+    }
+    body:after{
+      content:"🌱  ✨  🌼     🌱  ✨  🌸";
+      position:fixed;
+      left:0;
+      right:0;
+      bottom:8px;
+      text-align:center;
+      font-size:24px;
+      letter-spacing:10px;
+      opacity:.35;
+      pointer-events:none;
+      z-index:0;
+    }
+
+    .app{max-width:540px;margin:0 auto;position:relative;z-index:1}
+
+    .game-screen{
+      position:relative;
+      overflow:hidden;
+      border:2px solid rgba(255,255,255,.85);
+      border-radius:30px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.92), rgba(240,249,255,.88)),
+        repeating-linear-gradient(0deg, transparent 0 18px, rgba(103,232,249,.10) 18px 19px);
+      box-shadow:var(--shadow), inset 0 0 0 1px rgba(255,255,255,.65);
+    }
+
+    .game-screen:before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:
+        radial-gradient(circle at 18% 24%, rgba(249,168,212,.18), transparent 17%),
+        radial-gradient(circle at 82% 28%, rgba(103,232,249,.18), transparent 18%),
+        radial-gradient(circle at 50% 90%, rgba(134,239,172,.18), transparent 22%);
+      pointer-events:none;
+    }
+
+    .topbar{
+      position:relative;
+      z-index:1;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding:16px 16px 8px;
+    }
+    h1{margin:0;font-size:27px;letter-spacing:.5px}
+    .coin{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      padding:8px 11px;
+      border-radius:999px;
+      color:#92400e;
+      font-weight:900;
+      font-size:13px;
+      background:linear-gradient(135deg, #fef3c7, #fde68a);
+      border:1px solid rgba(251,191,36,.55);
+    }
+
+    .field{
+      position:relative;
+      z-index:1;
+      min-height:300px;
+      margin:8px 14px 14px;
+      border-radius:26px;
+      overflow:hidden;
+      border:2px solid rgba(255,255,255,.92);
+      background:
+        radial-gradient(ellipse at 50% 92%, rgba(134,239,172,.55), transparent 35%),
+        radial-gradient(circle at 18% 18%, rgba(255,255,255,.85) 0 11%, transparent 12%),
+        radial-gradient(circle at 77% 23%, rgba(255,255,255,.72) 0 9%, transparent 10%),
+        linear-gradient(180deg, #bfdbfe 0%, #bae6fd 42%, #bbf7d0 100%);
+    }
+    .stars{
+      position:absolute;
+      inset:0;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,.9) 1px, transparent 1.5px),
+        radial-gradient(circle, rgba(251,191,36,.55) 1px, transparent 1.4px),
+        radial-gradient(circle, rgba(249,168,212,.45) 2px, transparent 2.5px);
+      background-size:42px 42px, 64px 64px, 88px 88px;
+      background-position:4px 8px, 20px 28px, 44px 16px;
+      opacity:.8;
+    }
+    .ground{
+      position:absolute;
+      left:-10%;
+      right:-10%;
+      bottom:-30px;
+      height:110px;
+      background:
+        radial-gradient(circle at 18% 28%, rgba(254,243,199,.9) 0 5px, transparent 6px),
+        radial-gradient(circle at 62% 18%, rgba(249,168,212,.8) 0 5px, transparent 6px),
+        radial-gradient(circle at 82% 38%, rgba(255,255,255,.9) 0 4px, transparent 5px),
+        linear-gradient(180deg,#86efac,#4ade80);
+      border-radius:50% 50% 0 0;
+      box-shadow:0 -8px 30px rgba(74,222,128,.22);
+    }
+    .mini-icons{
+      position:absolute;
+      right:14px;
+      top:14px;
+      display:grid;
+      gap:8px;
+    }
+    .mini-icons span{
+      width:42px;height:42px;border-radius:14px;
+      display:grid;place-items:center;
+      background:rgba(255,255,255,.68);
+      border:1px solid rgba(255,255,255,.9);
+      font-size:22px;
+      backdrop-filter:blur(8px);
+    }
+
+
+    .sticker{
+      position:absolute;
+      z-index:2;
+      display:grid;
+      place-items:center;
+      width:46px;
+      height:46px;
+      border-radius:18px;
+      background:rgba(255,255,255,.66);
+      border:1px solid rgba(255,255,255,.88);
+      box-shadow:0 8px 18px rgba(100,116,139,.14);
+      font-size:25px;
+      backdrop-filter:blur(8px);
+      animation:floaty 3.2s ease-in-out infinite;
+    }
+    .sticker.s1{left:12px;bottom:18px;animation-delay:.2s}
+    .sticker.s2{right:16px;bottom:28px;animation-delay:.8s}
+    .sticker.s3{right:68px;top:86px;animation-delay:1.2s}
+    @keyframes floaty{
+      0%,100%{transform:translateY(0) rotate(-2deg)}
+      50%{transform:translateY(-7px) rotate(3deg)}
+    }
+
+    .character-wrap{
+      position:absolute;
+      left:50%;
+      bottom:46px;
+      transform:translateX(-50%);
+      width:190px;
+      height:190px;
+      display:grid;
+      place-items:center;
+      animation:bob 1.9s ease-in-out infinite;
+      filter:drop-shadow(0 16px 18px rgba(0,0,0,.35));
+    }
+    @keyframes bob{
+      0%,100%{transform:translateX(-50%) translateY(0)}
+      50%{transform:translateX(-50%) translateY(-8px)}
+    }
+    .speech{
+      position:absolute;
+      left:14px;
+      top:18px;
+      max-width:210px;
+      padding:12px 13px;
+      border-radius:18px 18px 18px 4px;
+      background:rgba(255,255,255,.94);
+      color:#334155;
+      font-weight:900;
+      font-size:13px;
+      line-height:1.45;
+      box-shadow:0 10px 24px rgba(0,0,0,.18);
+    }
+    .speech:after{
+      content:"";
+      position:absolute;
+      left:18px;
+      bottom:-10px;
+      border-width:10px 10px 0 0;
+      border-style:solid;
+      border-color:rgba(255,255,255,.92) transparent transparent transparent;
+    }
+
+    .status-board{
+      position:relative;
+      z-index:1;
+      margin:0 14px 16px;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:9px;
+    }
+    .stat{
+      padding:12px 8px;
+      border-radius:18px;
+      background:rgba(255,255,255,.075);
+      border:1px solid rgba(255,255,255,.75);
+      background:rgba(255,255,255,.65);
+      text-align:center;
+    }
+    .stat small{display:block;color:var(--muted);font-size:11px;font-weight:700}
+    .stat strong{display:block;margin-top:4px;font-size:21px}
+    .rank{
+      position:relative;
+      z-index:1;
+      margin:0 14px 16px;
+      padding:13px 14px;
+      border-radius:18px;
+      background:linear-gradient(90deg, rgba(196,181,253,.38), rgba(103,232,249,.30), rgba(134,239,172,.28));
+      border:1px solid rgba(255,255,255,.8);
+      font-weight:900;
+    }
+    .bar{height:12px;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden;margin-top:8px}
+    .bar span{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--accent2),var(--accent),var(--good));transition:.45s}
+
+    .tabs{
+      position:sticky;
+      top:0;
+      z-index:10;
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:8px;
+      margin:16px 0;
+      padding:8px;
+      background:rgba(255,255,255,.72);
+      backdrop-filter:blur(12px);
+      border:1px solid rgba(255,255,255,.85);
+      box-shadow:0 8px 24px rgba(100,116,139,.12);
+      border-radius:22px;
+    }
+    .tab{
+      border:0;
+      padding:11px 4px;
+      border-radius:16px;
+      color:var(--muted);
+      background:transparent;
+      font-weight:900;
+      font-size:12px;
+    }
+    .tab.active{
+      color:#334155;
+      background:linear-gradient(135deg,var(--accent),var(--good));
+      box-shadow:0 8px 24px rgba(34,211,238,.22);
+    }
+
+    .screen{display:none}
+    .screen.active{display:block}
+    .card{
+      margin:14px 0;
+      padding:17px;
+      border-radius:var(--radius);
+      background:rgba(255,255,255,.78);
+      border:1px solid rgba(255,255,255,.85);
+      box-shadow:0 10px 30px rgba(100,116,139,.16);
+      backdrop-filter:blur(10px);
+    }
+    .card h2{margin:0 0 14px;font-size:18px;display:flex;align-items:center;gap:7px}
+    label{display:block;margin:12px 0 7px;color:#475569;font-size:13px;font-weight:900}
+    input,textarea{
+      width:100%;
+      border:1px solid rgba(100,116,139,.16);
+      background:rgba(255,255,255,.86);
+      color:var(--text);
+      border-radius:16px;
+      padding:14px 13px;
+      font-size:16px;
+      outline:none;
+    }
+    input:focus,textarea:focus{border-color:rgba(34,211,238,.75);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .quick-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:9px}
+    .quick-buttons button{
+      border:1px solid rgba(100,116,139,.14);
+      background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(240,249,255,.86));
+      color:#475569;
+      padding:10px 4px;
+      border-radius:14px;
+      font-weight:900;
+    }
+    .btn{
+      width:100%;
+      border:0;
+      border-radius:18px;
+      padding:15px 16px;
+      font-weight:900;
+      font-size:16px;
+      color:#334155;
+      background:linear-gradient(135deg,var(--accent),var(--good));
+      box-shadow:0 12px 30px rgba(34,211,238,.22);
+    }
+    .btn.secondary{
+      color:var(--text);
+      background:rgba(255,255,255,.08);
+      border:1px solid var(--line);
+      box-shadow:none;
+    }
+    .btn.danger{
+      color:#fff;
+      background:rgba(251,113,133,.18);
+      border:1px solid rgba(251,113,133,.45);
+      box-shadow:none;
+    }
+    .result{
+      margin-top:14px;
+      padding:14px;
+      border-radius:18px;
+      background:rgba(220,252,231,.86);
+      border:1px solid rgba(74,222,128,.38);
+      color:#166534;
+      line-height:1.6;
+      display:none;
+      font-weight:800;
+    }
+
+    .quest{
+      display:flex;gap:12px;align-items:center;
+      padding:13px;
+      border-radius:20px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.66);
+      margin:10px 0;
+      position:relative;
+      overflow:hidden;
+    }
+    .quest:after{
+      content:"";
+      position:absolute;
+      right:-26px;
+      top:-26px;
+      width:72px;height:72px;border-radius:50%;
+      background:rgba(255,255,255,.04);
+    }
+    .quest .icon{
+      width:46px;height:46px;border-radius:16px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg,#fef3c7,#fce7f3);
+      font-size:26px;
+      flex:none;
+    }
+    .quest .qtitle{font-weight:900}
+    .quest .qdesc{color:var(--muted);font-size:12px;margin-top:3px;line-height:1.45}
+    .quest.done{border-color:rgba(52,211,153,.48);background:rgba(52,211,153,.1)}
+
+    .chart{
+      width:100%;
+      height:210px;
+      border-radius:18px;
+      background:rgba(255,255,255,.72);
+      border:1px solid var(--line);
+      padding:10px;
+    }
+    canvas{width:100%;height:100%}
+    .mini-list{display:grid;gap:10px}
+    .history{
+      padding:13px;
+      border-radius:16px;
+      background:rgba(255,255,255,.66);
+      border:1px solid var(--line);
+    }
+    .history .top{display:flex;justify-content:space-between;gap:8px;font-weight:900}
+    .history .sub{margin-top:5px;color:var(--muted);font-size:12px;line-height:1.5}
+    .empty{color:var(--muted);text-align:center;padding:22px;line-height:1.7}
+    .footer-note{color:var(--muted);font-size:12px;text-align:center;margin-top:18px;line-height:1.6}
+
+
+    .scroll-card{
+      position:relative;
+      background:
+        radial-gradient(circle at 12% 16%, rgba(255,255,255,.45), transparent 18%),
+        linear-gradient(180deg,#fff7d6 0%,#fdecc8 52%,#f7dca8 100%) !important;
+      border:2px solid rgba(180,122,44,.28) !important;
+      box-shadow:0 12px 28px rgba(180,122,44,.15), inset 0 0 0 2px rgba(255,255,255,.42) !important;
+    }
+    .scroll-card:before,.scroll-card:after{
+      content:"";
+      position:absolute;
+      left:18px;
+      right:18px;
+      height:10px;
+      border-radius:999px;
+      background:rgba(180,122,44,.18);
+    }
+    .scroll-card:before{top:8px}
+    .scroll-card:after{bottom:8px}
+
+    .command-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    .command-panel{
+      padding:13px;
+      border-radius:22px;
+      background:
+        radial-gradient(circle at 85% 20%, rgba(255,255,255,.72), transparent 22%),
+        linear-gradient(135deg,rgba(240,249,255,.95),rgba(252,231,243,.92));
+      border:2px solid rgba(255,255,255,.86);
+      box-shadow:0 8px 18px rgba(100,116,139,.13);
+    }
+    .command-panel.weight{background:linear-gradient(135deg,#e0f2fe,#fef3c7)}
+    .command-panel.push{background:linear-gradient(135deg,#dbeafe,#fce7f3)}
+    .command-panel.sit{background:linear-gradient(135deg,#ede9fe,#e0f2fe)}
+    .command-panel.squat{background:linear-gradient(135deg,#dcfce7,#fef3c7)}
+    .command-panel.other{background:linear-gradient(135deg,#fce7f3,#fff7ed)}
+    .command-title{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin-bottom:8px;
+      font-weight:900;
+      color:#475569;
+    }
+    .command-title span{
+      width:36px;
+      height:36px;
+      display:grid;
+      place-items:center;
+      border-radius:14px;
+      background:rgba(255,255,255,.75);
+      border:1px solid rgba(255,255,255,.9);
+      font-size:22px;
+    }
+
+    .status-card{
+      background:
+        linear-gradient(180deg,rgba(255,255,255,.82),rgba(240,249,255,.72)),
+        repeating-linear-gradient(135deg,rgba(103,232,249,.08) 0 8px,rgba(249,168,212,.08) 8px 16px) !important;
+      border:2px solid rgba(255,255,255,.9) !important;
+    }
+    .status-row{
+      display:grid;
+      grid-template-columns:72px 1fr 42px;
+      gap:10px;
+      align-items:center;
+      padding:12px;
+      border-radius:18px;
+      background:rgba(255,255,255,.68);
+      border:1px solid rgba(255,255,255,.9);
+      margin:10px 0;
+    }
+    .status-name{font-weight:900;color:#475569}
+    .status-meter{
+      height:15px;
+      border-radius:999px;
+      background:rgba(148,163,184,.18);
+      overflow:hidden;
+      border:1px solid rgba(148,163,184,.16);
+    }
+    .status-meter span{
+      display:block;
+      height:100%;
+      border-radius:999px;
+      background:linear-gradient(90deg,#c4b5fd,#67e8f9,#86efac);
+      width:0%;
+      transition:.45s;
+    }
+    .status-num{font-weight:900;text-align:right;color:#475569}
+
+    .book-card{
+      background:
+        linear-gradient(90deg,rgba(180,122,44,.12) 0 2%, transparent 2% 98%, rgba(180,122,44,.12) 98%),
+        linear-gradient(180deg,#fffaf0,#fff7ed) !important;
+      border:2px solid rgba(180,122,44,.22) !important;
+    }
+    .history{
+      background:
+        linear-gradient(180deg,rgba(255,255,255,.72),rgba(254,243,199,.58)) !important;
+      border:1px dashed rgba(180,122,44,.32) !important;
+    }
+
+    .graph-frame{
+      position:relative;
+      border-radius:24px;
+      padding:10px;
+      background:
+        linear-gradient(135deg,rgba(196,181,253,.28),rgba(103,232,249,.22),rgba(134,239,172,.20));
+      border:2px solid rgba(255,255,255,.86);
+    }
+    .graph-frame:before{
+      content:"📊";
+      position:absolute;
+      right:14px;
+      top:-13px;
+      width:36px;
+      height:36px;
+      display:grid;
+      place-items:center;
+      border-radius:15px;
+      background:rgba(255,255,255,.82);
+      box-shadow:0 8px 16px rgba(100,116,139,.12);
+    }
+
+    .reward-box{
+      margin-top:12px;
+      padding:12px;
+      border-radius:18px;
+      background:linear-gradient(135deg,#fef3c7,#dcfce7);
+      border:1px solid rgba(251,191,36,.36);
+      font-weight:900;
+      color:#475569;
+      text-align:center;
+    }
+
+    @media(max-width:390px){
+      .command-grid{grid-template-columns:1fr}
+      .status-row{grid-template-columns:66px 1fr 36px}
+    }
+
+    .levelup{
+      animation:pop .6s ease;
+    }
+    @keyframes pop{
+      0%{transform:scale(.9);filter:brightness(1)}
+      45%{transform:scale(1.06);filter:brightness(1.25)}
+      100%{transform:scale(1);filter:brightness(1)}
+    }
+
+    @media(max-width:390px){
+      body{padding:11px;padding-bottom:80px}
+      h1{font-size:24px}
+      .field{min-height:278px}
+  
+    .sticker{
+      position:absolute;
+      z-index:2;
+      display:grid;
+      place-items:center;
+      width:46px;
+      height:46px;
+      border-radius:18px;
+      background:rgba(255,255,255,.66);
+      border:1px solid rgba(255,255,255,.88);
+      box-shadow:0 8px 18px rgba(100,116,139,.14);
+      font-size:25px;
+      backdrop-filter:blur(8px);
+      animation:floaty 3.2s ease-in-out infinite;
+    }
+    .sticker.s1{left:12px;bottom:18px;animation-delay:.2s}
+    .sticker.s2{right:16px;bottom:28px;animation-delay:.8s}
+    .sticker.s3{right:68px;top:86px;animation-delay:1.2s}
+    @keyframes floaty{
+      0%,100%{transform:translateY(0) rotate(-2deg)}
+      50%{transform:translateY(-7px) rotate(3deg)}
+    }
+
+    .character-wrap{width:172px;height:172px}
+      .speech{max-width:185px;font-size:12px}
+      .status-board{grid-template-columns:1fr 1fr 1fr}
+      .grid2{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="game-screen">
+      <div class="topbar">
+        <h1>🌈 Body Quest</h1>
+        <div class="coin">⭐ <span id="totalScore">0</span> pt</div>
+      </div>
+
+      <div class="field">
+        <div class="stars"></div>
+        <div class="speech" id="speech">まずは5回だけ！今日の冒険を始めよう。</div>
+        <div class="mini-icons">
+          <span>⚖️</span>
+          <span>💪</span>
+          <span>🔥</span>
+        </div>
+        <div class="sticker s1">🌼</div>
+        <div class="sticker s2">🍀</div>
+        <div class="sticker s3">✨</div>
+        <div class="character-wrap" id="characterWrap">
+          <svg id="heroChar" viewBox="0 0 220 220" width="190" height="190" aria-label="Body Quest character">
+            <defs>
+              <linearGradient id="bodyGrad" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0%" stop-color="#67e8f9"/>
+                <stop offset="60%" stop-color="#22d3ee"/>
+                <stop offset="100%" stop-color="#a78bfa"/>
+              </linearGradient>
+              <linearGradient id="capGrad" x1="0" x2="1">
+                <stop offset="0%" stop-color="#fbbf24"/>
+                <stop offset="100%" stop-color="#fb7185"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="110" cy="199" rx="58" ry="11" fill="rgba(0,0,0,.25)"/>
+            <path id="leftArm" d="M65 112 C35 122, 28 146, 42 157 C56 166, 69 139, 82 128" fill="none" stroke="#67e8f9" stroke-width="18" stroke-linecap="round"/>
+            <path id="rightArm" d="M155 112 C185 122, 192 146, 178 157 C164 166, 151 139, 138 128" fill="none" stroke="#67e8f9" stroke-width="18" stroke-linecap="round"/>
+            <path d="M83 158 L70 190" fill="none" stroke="#38bdf8" stroke-width="18" stroke-linecap="round"/>
+            <path d="M137 158 L150 190" fill="none" stroke="#38bdf8" stroke-width="18" stroke-linecap="round"/>
+            <ellipse cx="110" cy="112" rx="58" ry="68" fill="url(#bodyGrad)" stroke="rgba(255,255,255,.7)" stroke-width="4"/>
+            <path d="M61 77 C78 42, 140 36, 159 76 C135 68, 90 68, 61 77Z" fill="url(#capGrad)" stroke="rgba(255,255,255,.65)" stroke-width="4"/>
+            <circle cx="88" cy="107" r="9" fill="#0f172a"/>
+            <circle cx="132" cy="107" r="9" fill="#0f172a"/>
+            <circle cx="91" cy="103" r="3" fill="#fff"/>
+            <circle cx="135" cy="103" r="3" fill="#fff"/>
+            <path id="mouth" d="M91 133 Q110 148 130 133" fill="none" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
+            <path d="M92 155 C100 164, 120 164, 128 155" fill="none" stroke="rgba(15,23,42,.35)" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="62" cy="153" r="10" fill="#fef3c7"/>
+            <circle cx="158" cy="153" r="10" fill="#fef3c7"/>
+          </svg>
+        </div>
+        <div class="ground"></div>
+      </div>
+
+      <div class="status-board">
+        <div class="stat"><small>LEVEL</small><strong id="level">1</strong></div>
+        <div class="stat"><small>連続</small><strong><span id="streak">0</span>日</strong></div>
+        <div class="stat"><small>筋トレ</small><strong><span id="totalTraining">0</span>回</strong></div>
+      </div>
+
+      <div class="rank">
+        <div id="rank">称号：はじまりの挑戦者</div>
+        <div class="bar"><span id="levelProgress"></span></div>
+        <div style="color:var(--muted);font-size:12px;margin-top:6px" id="levelProgressText">0 / 100</div>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="record" onclick="showTab('record')">記録</button>
+      <button class="tab" data-tab="quest" onclick="showTab('quest')">育成</button>
+      <button class="tab" data-tab="graph" onclick="showTab('graph')">グラフ</button>
+      <button class="tab" data-tab="history" onclick="showTab('history')">履歴</button>
+    </nav>
+
+    <main>
+      <section id="record" class="screen active">
+        <div class="card scroll-card">
+          <h2>📜 今日のコマンド</h2>
+
+          <div class="command-panel weight">
+            <div class="command-title"><span>⚖️</span>体重を記録</div>
+            <input id="weight" type="number" step="0.1" min="20" placeholder="例：72.4 kg" />
+          </div>
+
+          <div style="height:12px"></div>
+
+          <div class="command-grid">
+            <div class="command-panel push">
+              <div class="command-title"><span>💪</span>腕立て</div>
+              <input id="pushup" type="number" min="0" step="5" placeholder="5〜" />
+              <div class="quick-buttons">
+                <button onclick="addCount('pushup',5)">+5</button><button onclick="addCount('pushup',10)">+10</button><button onclick="addCount('pushup',20)">+20</button><button onclick="clearCount('pushup')">0</button>
+              </div>
+            </div>
+            <div class="command-panel sit">
+              <div class="command-title"><span>🔥</span>腹筋</div>
+              <input id="situp" type="number" min="0" step="5" placeholder="5〜" />
+              <div class="quick-buttons">
+                <button onclick="addCount('situp',5)">+5</button><button onclick="addCount('situp',10)">+10</button><button onclick="addCount('situp',20)">+20</button><button onclick="clearCount('situp')">0</button>
+              </div>
+            </div>
+            <div class="command-panel squat">
+              <div class="command-title"><span>🦵</span>スクワット</div>
+              <input id="squat" type="number" min="0" step="5" placeholder="5〜" />
+              <div class="quick-buttons">
+                <button onclick="addCount('squat',5)">+5</button><button onclick="addCount('squat',10)">+10</button><button onclick="addCount('squat',20)">+20</button><button onclick="clearCount('squat')">0</button>
+              </div>
+            </div>
+            <div class="command-panel other">
+              <div class="command-title"><span>⭐</span>その他</div>
+              <input id="other" type="number" min="0" step="5" placeholder="5〜" />
+              <div class="quick-buttons">
+                <button onclick="addCount('other',5)">+5</button><button onclick="addCount('other',10)">+10</button><button onclick="addCount('other',20)">+20</button><button onclick="clearCount('other')">0</button>
+              </div>
+            </div>
+          </div>
+
+          <label>📖 冒険メモ</label>
+          <textarea id="memo" rows="3" placeholder="例：今日はスクワットだけ。まずは続ける！"></textarea>
+
+          <div class="reward-box">報酬：記録 +10pt ／ 種目ごと +10pt ／ 5回ごと +1pt</div>
+          <div style="height:14px"></div>
+          <button class="btn" onclick="saveRecord()">経験値を獲得する</button>
+          <div id="saveResult" class="result"></div>
+        </div>
+      </section>
+
+      <section id="quest" class="screen">
+        <div class="card scroll-card">
+          <h2>📜 本日の依頼</h2>
+          <div id="questList"></div>
+        </div>
+        <div class="card status-card">
+          <h2>🏟️ パワプロ風ステータス</h2>
+          <div class="status-row">
+            <div class="status-name">💪 筋力</div>
+            <div class="status-meter"><span id="powerBar"></span></div>
+            <div class="status-num" id="powerText">0</div>
+          </div>
+          <div class="status-row">
+            <div class="status-name">🔥 燃焼</div>
+            <div class="status-meter"><span id="burnBar"></span></div>
+            <div class="status-num" id="burnText">0</div>
+          </div>
+          <div class="status-row">
+            <div class="status-name">🛡️ 継続</div>
+            <div class="status-meter"><span id="habitBar"></span></div>
+            <div class="status-num" id="habitText">0</div>
+          </div>
+          <div class="status-row">
+            <div class="status-name">⚖️ 減量</div>
+            <div class="status-meter"><span id="slimBar"></span></div>
+            <div class="status-num" id="slimText">0</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="graph" class="screen">
+        <div class="card">
+          <h2>⚖️ 体重推移</h2>
+          <div class="graph-frame"><div class="chart"><canvas id="weightChart"></canvas></div></div>
+        </div>
+        <div class="card">
+          <h2>💪 筋トレ合計回数</h2>
+          <div class="graph-frame"><div class="chart"><canvas id="trainingChart"></canvas></div></div>
+        </div>
+        <div class="card">
+          <h2>⭐ Body Score推移</h2>
+          <div class="graph-frame"><div class="chart"><canvas id="scoreChart"></canvas></div></div>
+        </div>
+      </section>
+
+      <section id="history" class="screen">
+        <div class="card book-card">
+          <h2>📖 冒険日誌</h2>
+          <div id="historyList" class="mini-list"></div>
+        </div>
+        <div class="card">
+          <h2>💾 データ管理</h2>
+          <button class="btn secondary" onclick="exportData()">データを書き出し</button>
+          <div style="height:10px"></div>
+          <button class="btn danger" onclick="resetData()">全データを削除</button>
+          <p class="footer-note">データはこの端末のブラウザ内に保存されます。GitHub Pagesでも動作します。</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const KEY = "bodyQuestRecords_v3";
+    const OLD_KEY = "bodyQuestRecords_v2";
+    const OLD_KEY2 = "bodyQuestRecords_v1";
+
+    function storageGet(key){
+      try { return window.localStorage.getItem(key); }
+      catch(e) { return null; }
+    }
+    function storageSet(key, value){
+      try { window.localStorage.setItem(key, value); }
+      catch(e) {}
+    }
+    function storageRemove(key){
+      try { window.localStorage.removeItem(key); }
+      catch(e) {}
+    }
+
+    let records = [];
+    try {
+      records = JSON.parse(storageGet(KEY) || storageGet(OLD_KEY) || storageGet(OLD_KEY2) || "[]");
+    } catch(e) {
+      records = [];
+    }
+
+    const $ = id => document.getElementById(id);
+    const todayKey = () => new Date().toISOString().slice(0,10);
+
+    function showTab(tabName){
+      document.querySelectorAll(".tab").forEach(function(b){
+        b.classList.toggle("active", b.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".screen").forEach(function(s){
+        s.classList.toggle("active", s.id === tabName);
+      });
+      if(tabName === "graph") {
+        setTimeout(drawAllCharts, 50);
+      }
+    }
+
+    document.querySelectorAll(".tab").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        showTab(btn.dataset.tab);
+      });
+    });
+
+    function addCount(id, n){
+      const el = $(id);
+      el.value = Number(el.value || 0) + n;
+    }
+    function clearCount(id){ $(id).value = ""; }
+
+    function normalizeCount(v){
+      const n = Number(v || 0);
+      if(!n) return 0;
+      return Math.max(5, Math.round(n / 5) * 5);
+    }
+
+    function calcScore(entry, prev){
+      const totalTraining = trainingTotal(entry);
+      const kinds = [entry.pushup,entry.situp,entry.squat,entry.other].filter(v=>v>0).length;
+      let score = 0;
+      if(entry.weight) score += 10;
+      score += kinds * 10;
+      score += Math.floor(totalTraining / 5);
+      if(prev && entry.weight && prev.weight && entry.weight < prev.weight) score += 20;
+      if(prev && totalTraining > trainingTotal(prev)) score += 15;
+      return score;
+    }
+
+    function trainingTotal(r){
+      return (r.pushup||0)+(r.situp||0)+(r.squat||0)+(r.other||0);
+    }
+
+    function lastItem(arr){
+      return arr && arr.length ? arr[arr.length - 1] : null;
+    }
+
+    function saveRecord(){
+      const date = todayKey();
+      const existingIndex = records.findIndex(r=>r.date===date);
+      const prev = lastItem(records.filter(r=>r.date < date).sort((a,b)=>a.date.localeCompare(b.date)));
+
+      const entry = {
+        date,
+        weight: Number($("weight").value || 0),
+        pushup: normalizeCount($("pushup").value),
+        situp: normalizeCount($("situp").value),
+        squat: normalizeCount($("squat").value),
+        other: normalizeCount($("other").value),
+        memo: $("memo").value.trim()
+      };
+
+      if(!entry.weight && !entry.pushup && !entry.situp && !entry.squat && !entry.other){
+        $("saveResult").style.display = "block";
+        $("saveResult").innerHTML = "体重か筋トレを1つ以上入力してください。5回だけでもOKです。";
+        return;
+      }
+
+      entry.score = calcScore(entry, prev);
+      if(existingIndex >= 0) records[existingIndex] = entry;
+      else records.push(entry);
+      records.sort((a,b)=>a.date.localeCompare(b.date));
+      storageSet(KEY, JSON.stringify(records));
+
+      $("saveResult").style.display = "block";
+      $("saveResult").innerHTML = `🎉 経験値ゲット！<br>本日のBody Score：<strong>${entry.score}</strong><br>${messageFor(entry)}`;
+      $("characterWrap").classList.remove("levelup");
+      void $("characterWrap").offsetWidth;
+      $("characterWrap").classList.add("levelup");
+
+      clearInputs();
+      render();
+    }
+
+    function messageFor(e){
+      const total = trainingTotal(e);
+      if(total >= 100) return "超ハードモード達成！休息も忘れずに。";
+      if(total >= 50) return "キャラがかなり育ちました。いいトレーニングです。";
+      if(total >= 15) return "今日のミッション達成。ナイス継続！";
+      if(total > 0) return "5回でも経験値。ゼロを超えた時点で勝ちです。";
+      return "体重記録だけでもOK。育成は始まっています。";
+    }
+
+    function clearInputs(){
+      ["weight","pushup","situp","squat","other","memo"].forEach(id=>$(id).value="");
+    }
+
+    function totalScore(){
+      return records.reduce((sum,r)=>sum+(r.score||0),0);
+    }
+
+    function allTraining(){
+      return records.reduce((sum,r)=>sum+trainingTotal(r),0);
+    }
+
+    function levelInfo(){
+      const total = totalScore();
+      const level = Math.floor(total / 100) + 1;
+      const progress = total % 100;
+      return {level, progress};
+    }
+
+    function calcStreak(){
+      if(!records.length) return 0;
+      const set = new Set(records.map(r=>r.date));
+      let d = new Date();
+      let streak = 0;
+      while(set.has(d.toISOString().slice(0,10))){
+        streak++;
+        d.setDate(d.getDate()-1);
+      }
+      return streak;
+    }
+
+    function rankName(level, streak){
+      if(streak >= 30) return "称号：習慣の覇者";
+      if(level >= 20) return "称号：肉体改造マスター";
+      if(level >= 10) return "称号：継続の騎士";
+      if(level >= 5) return "称号：筋トレ冒険者";
+      if(streak >= 3) return "称号：三日坊主ブレイカー";
+      return "称号：はじまりの挑戦者";
+    }
+
+    function updateCharacter(level, streak){
+      const speech = $("speech");
+      const mouth = $("mouth");
+      const leftArm = $("leftArm");
+      const rightArm = $("rightArm");
+
+      if(level >= 10){
+        speech.textContent = "かなり育ってきた！次は習慣の覇者だ！";
+        mouth.setAttribute("d","M88 132 Q110 154 134 132");
+        leftArm.setAttribute("d","M66 112 C34 92, 32 64, 50 60 C66 58, 74 90, 84 118");
+        rightArm.setAttribute("d","M154 112 C186 92, 188 64, 170 60 C154 58, 146 90, 136 118");
+      } else if(streak >= 3){
+        speech.textContent = "三日連続！これはもう冒険が始まってる！";
+        mouth.setAttribute("d","M90 132 Q110 150 132 132");
+      } else if(todayRecord()){
+        speech.textContent = "今日の経験値ゲット！明日も5回でOK！";
+        mouth.setAttribute("d","M90 132 Q110 150 132 132");
+      } else {
+        speech.textContent = "まずは5回だけ！今日の冒険を始めよう。";
+        mouth.setAttribute("d","M91 133 Q110 148 130 133");
+      }
+    }
+
+    function render(){
+      const {level, progress} = levelInfo();
+      const streak = calcStreak();
+      $("level").textContent = level;
+      $("totalScore").textContent = totalScore();
+      $("streak").textContent = streak;
+      $("totalTraining").textContent = allTraining();
+      $("rank").textContent = rankName(level, streak);
+      $("levelProgress").style.width = progress + "%";
+      $("levelProgressText").textContent = `次のレベルまで ${progress} / 100`;
+      updateCharacter(level, streak);
+      renderQuests();
+      renderHistory();
+      renderStats();
+    }
+
+    function todayRecord(){
+      return records.find(r=>r.date===todayKey());
+    }
+
+    function renderStats(){
+      const power = Math.min(100, Math.floor(allTraining() / 5));
+      const burn = Math.min(100, records.filter(r=>r.weight).length * 6 + Math.floor(allTraining()/20));
+      const habit = Math.min(100, calcStreak() * 18 + records.length * 4);
+      const weights = records.filter(r=>r.weight).map(r=>r.weight);
+      let slim = records.filter(r=>r.weight).length * 3;
+      if(weights.length >= 2){
+        slim = Math.max(0, Math.min(100, Math.round((weights[0] - weights[weights.length-1]) * 20 + records.filter(r=>r.weight).length * 3)));
+      }
+
+      $("powerText").textContent = power;
+      $("burnText").textContent = burn;
+      $("habitText").textContent = habit;
+      $("slimText").textContent = slim;
+
+      $("powerBar").style.width = power + "%";
+      $("burnBar").style.width = burn + "%";
+      $("habitBar").style.width = habit + "%";
+      $("slimBar").style.width = slim + "%";
+    }
+
+    function renderQuests(){
+      const r = todayRecord();
+      const total = r ? trainingTotal(r) : 0;
+      const kinds = r ? [r.pushup,r.situp,r.squat,r.other].filter(v=>v>0).length : 0;
+      const quests = [
+        {icon:"⚖️", title:"体重を記録", desc:"今日の自分を確認する基本ミッション", done:!!(r && r.weight)},
+        {icon:"🔥", title:"合計15回トレーニング", desc:"5回×3でも、1種目15回でもOK", done:total>=15},
+        {icon:"💪", title:"2種目チャレンジ", desc:"腕立て＋スクワットなど、分散して育成", done:kinds>=2},
+        {icon:"🗓️", title:"3日連続記録", desc:"三日坊主ブレイカーの称号を狙う", done:calcStreak()>=3},
+        {icon:"🏆", title:"Lv.5到達", desc:"Body Score 400点で到達", done:levelInfo().level>=5}
+      ];
+      $("questList").innerHTML = quests.map(q=>`
+        <div class="quest ${q.done?'done':''}">
+          <div class="icon">${q.icon}</div>
+          <div>
+            <div class="qtitle">${q.done?'✅ ':''}${q.title}</div>
+            <div class="qdesc">${q.desc}</div><div class="qdesc">報酬：⭐ 経験値</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderHistory(){
+      const list = [...records].reverse();
+      if(!list.length){
+        $("historyList").innerHTML = `<div class="empty">まだ記録がありません。最初の5回から始めましょう。</div>`;
+        return;
+      }
+      $("historyList").innerHTML = list.map(r=>{
+        const total = trainingTotal(r);
+        return `<div class="history">
+          <div class="top"><span>${r.date}</span><span>⭐ +${r.score}pt</span></div>
+          <div class="sub">
+            体重：${r.weight ? r.weight.toFixed(1)+"kg" : "-"} ／ 筋トレ合計：${total}回<br>
+            腕立て${r.pushup||0}・腹筋${r.situp||0}・スクワット${r.squat||0}・その他${r.other||0}
+            ${r.memo ? `<br>メモ：${escapeHtml(r.memo)}` : ""}
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function escapeHtml(str){
+      return str.replace(/[&<>"']/g, m=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[m]));
+    }
+
+    function drawAllCharts(){
+      drawLine("weightChart", records.map(r=>({label:r.date.slice(5), value:r.weight||null})), "kg");
+      drawLine("trainingChart", records.map(r=>({label:r.date.slice(5), value:trainingTotal(r)})), "回");
+      drawLine("scoreChart", records.map(r=>({label:r.date.slice(5), value:r.score||0})), "pt");
+    }
+
+    function drawLine(canvasId, data, unit){
+      const canvas = $(canvasId);
+      const ctx = canvas.getContext("2d");
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr,dpr);
+
+      const w = rect.width, h = rect.height;
+      ctx.clearRect(0,0,w,h);
+      ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
+
+      if(data.length < 2 || data.every(d=>!d.value)){
+        ctx.fillStyle = "#a7b0c0";
+        ctx.textAlign = "center";
+        ctx.fillText("2日以上記録するとグラフが表示されます", w/2, h/2);
+        return;
+      }
+
+      const valid = data.filter(d=>d.value!==null && d.value!==0);
+      const vals = valid.map(d=>d.value);
+      let min = Math.min(...vals), max = Math.max(...vals);
+      if(min === max){ min -= 1; max += 1; }
+
+      const pad = {l:34,r:14,t:18,b:34};
+      const plotW = w-pad.l-pad.r, plotH = h-pad.t-pad.b;
+
+      ctx.strokeStyle = "rgba(255,255,255,.12)";
+      ctx.lineWidth = 1;
+      for(let i=0;i<4;i++){
+        const y = pad.t + plotH * i / 3;
+        ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
+      }
+
+      const x = i => pad.l + (plotW * i / Math.max(1,data.length-1));
+      const y = v => pad.t + plotH - ((v-min)/(max-min))*plotH;
+
+      const grad = ctx.createLinearGradient(0,0,w,0);
+      grad.addColorStop(0,"#a78bfa");
+      grad.addColorStop(.5,"#22d3ee");
+      grad.addColorStop(1,"#34d399");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      data.forEach((d,i)=>{
+        if(d.value===null || d.value===0) return;
+        if(i===0 || data.slice(0,i).every(p=>p.value===null || p.value===0)) ctx.moveTo(x(i),y(d.value));
+        else ctx.lineTo(x(i),y(d.value));
+      });
+      ctx.stroke();
+
+      data.forEach((d,i)=>{
+        if(d.value===null || d.value===0) return;
+        ctx.fillStyle = "#e0f2fe";
+        ctx.beginPath(); ctx.arc(x(i),y(d.value),4,0,Math.PI*2); ctx.fill();
+      });
+
+      ctx.fillStyle = "#a7b0c0";
+      ctx.textAlign = "left";
+      ctx.fillText(max.toFixed(unit==="kg"?1:0)+unit, 4, pad.t+4);
+      ctx.fillText(min.toFixed(unit==="kg"?1:0)+unit, 4, h-pad.b+4);
+
+      ctx.textAlign = "center";
+      const first = data[0]?.label || "";
+      const last = (data.length ? data[data.length - 1].label : "");
+      ctx.fillText(first, pad.l, h-10);
+      ctx.fillText(last, w-pad.r-10, h-10);
+    }
+
+    function exportData(){
+      const text = JSON.stringify(records, null, 2);
+      const blob = new Blob([text], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "body-quest-data.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetData(){
+      if(confirm("Body Questの全記録を削除しますか？")){
+        records = [];
+        storageRemove(KEY);
+        render();
+        drawAllCharts();
+      }
+    }
+
+    window.addEventListener("resize", ()=> {
+      if(document.getElementById("graph").classList.contains("active")) drawAllCharts();
+    });
+
+    render();
+  </script>
+</body>
+</html>
